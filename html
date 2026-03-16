@@ -1,0 +1,1566 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Splice — Safety Meets Innovation</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Syne:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --black: #0F0F0F;
+    --white: #FFFFFF;
+    --tan: #D4C4B0;
+    --tan-light: #E8DED2;
+    --tan-dark: #B8A892;
+    --gray-dark: #1A1A1A;
+    --gray-light: #F5F5F5;
+    --gray-med: #6B6B6B;
+    --accent: #2A2A2A;
+    --border: #E0E0E0;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: 'Space Grotesk', sans-serif;
+    background: var(--white);
+    color: var(--black);
+    overflow-x: hidden;
+    line-height: 1.6;
+  }
+
+  /* AUDIENCE SWITCHER */
+  .audience-bar {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 200;
+    background: var(--black);
+    display: flex; justify-content: center; align-items: center;
+    gap: 0; padding: 0;
+    height: 44px;
+    border-bottom: 1px solid var(--tan);
+  }
+  .aud-btn {
+    flex: 1; max-width: 260px;
+    height: 100%;
+    background: transparent;
+    color: var(--gray-med);
+    border: none; border-bottom: 2px solid transparent;
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 0.75rem; font-weight: 600;
+    letter-spacing: 1px; text-transform: uppercase;
+    cursor: pointer; transition: all 0.3s;
+    display: flex; align-items: center; justify-content: center; gap: 0.4rem;
+  }
+  .aud-btn:hover { color: var(--tan); }
+  .aud-btn.active-student,
+  .aud-btn.active-parent,
+  .aud-btn.active-greek { color: var(--tan); border-bottom-color: var(--tan); }
+  .aud-divider { width: 1px; height: 18px; background: var(--gray-med); }
+
+  /* NAVIGATION */
+  nav {
+    position: fixed; top: 44px; left: 0; right: 0; z-index: 100;
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 1.2rem 3rem;
+    background: var(--white);
+    border-bottom: 1px solid var(--border);
+    transition: all 0.3s;
+  }
+  .logo {
+    font-family: 'Syne', sans-serif;
+    font-size: 1.6rem; font-weight: 700;
+    cursor: pointer; letter-spacing: -1px;
+    color: var(--black);
+  }
+  .logo span { color: var(--tan); }
+
+  .nav-tag {
+    font-size: 0.65rem; font-weight: 700; letter-spacing: 1.5px;
+    text-transform: uppercase; padding: 0.25rem 0.8rem;
+    border-radius: 4px; margin-left: 0.6rem;
+    background: var(--tan-light);
+    color: var(--black);
+    display: inline-block;
+  }
+
+  .nav-cta {
+    border: 2px solid var(--black);
+    padding: 0.6rem 1.6rem;
+    border-radius: 4px;
+    font-family: 'Space Grotesk', sans-serif;
+    font-weight: 600;
+    font-size: 0.85rem;
+    cursor: pointer;
+    transition: all 0.3s;
+    background: var(--black);
+    color: var(--white);
+  }
+  .nav-cta:hover {
+    background: var(--tan);
+    color: var(--black);
+    border-color: var(--tan);
+  }
+
+  .view { display: none; min-height: 100vh; padding-top: 88px; }
+  .view.active { display: block; }
+
+  /* HERO SECTION */
+  .hero {
+    min-height: calc(100vh - 88px);
+    display: flex; align-items: center;
+    padding: 4rem 3rem;
+    position: relative; overflow: hidden;
+    background: linear-gradient(135deg, var(--white) 0%, var(--gray-light) 100%);
+  }
+  .hero::before {
+    content: '';
+    position: absolute;
+    top: -50%;
+    right: -10%;
+    width: 600px;
+    height: 600px;
+    background: radial-gradient(circle, rgba(212, 196, 176, 0.15) 0%, transparent 70%);
+    border-radius: 50%;
+  }
+
+  .hero-content { position: relative; max-width: 680px; z-index: 2; }
+  .hero-eyebrow {
+    display: inline-block;
+    background: var(--tan-light);
+    color: var(--black);
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    padding: 0.5rem 1.2rem;
+    border-radius: 4px;
+    margin-bottom: 2rem;
+    animation: fadeUp 0.8s ease both;
+  }
+  .hero h1 {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(2.8rem, 7vw, 5.2rem);
+    line-height: 1.08;
+    font-weight: 700;
+    margin-bottom: 1.5rem;
+    animation: fadeUp 0.8s 0.1s ease both;
+    letter-spacing: -1px;
+  }
+  .hero h1 em { color: var(--tan); font-style: italic; }
+  .hero p {
+    font-size: 1.1rem;
+    line-height: 1.8;
+    color: var(--gray-med);
+    margin-bottom: 2.5rem;
+    animation: fadeUp 0.8s 0.2s ease both;
+    max-width: 580px;
+  }
+  .hero-actions {
+    display: flex;
+    gap: 1.2rem;
+    flex-wrap: wrap;
+    animation: fadeUp 0.8s 0.3s ease both;
+  }
+  .btn-primary {
+    background: var(--black);
+    color: var(--white);
+    border: 2px solid var(--black);
+    padding: 0.85rem 2rem;
+    border-radius: 4px;
+    font-family: 'Space Grotesk', sans-serif;
+    font-weight: 600;
+    font-size: 0.9rem;
+    cursor: pointer;
+    transition: all 0.3s;
+  }
+  .btn-primary:hover {
+    background: var(--tan);
+    color: var(--black);
+    border-color: var(--tan);
+  }
+  .btn-secondary {
+    background: transparent;
+    color: var(--black);
+    border: 2px solid var(--black);
+    padding: 0.85rem 2rem;
+    border-radius: 4px;
+    font-family: 'Space Grotesk', sans-serif;
+    font-weight: 600;
+    font-size: 0.9rem;
+    cursor: pointer;
+    transition: all 0.3s;
+  }
+  .btn-secondary:hover {
+    background: var(--black);
+    color: var(--white);
+  }
+
+  .hero-stats {
+    display: flex;
+    gap: 3.5rem;
+    margin-top: 3.5rem;
+    padding-top: 2rem;
+    border-top: 1px solid var(--border);
+    animation: fadeUp 0.8s 0.4s ease both;
+  }
+  .stat-num {
+    font-family: 'Syne', sans-serif;
+    font-size: 2rem;
+    font-weight: 700;
+    color: var(--tan);
+  }
+  .stat-label {
+    font-size: 0.8rem;
+    color: var(--gray-med);
+    margin-top: 0.3rem;
+    line-height: 1.5;
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(24px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* SECTIONS */
+  section { padding: 5rem 3rem; }
+  .section-label {
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--tan);
+    margin-bottom: 1rem;
+  }
+  .section-title {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(2rem, 5vw, 3.2rem);
+    font-weight: 700;
+    line-height: 1.1;
+    margin-bottom: 1rem;
+    letter-spacing: -0.5px;
+  }
+  .section-sub {
+    font-size: 1rem;
+    color: var(--gray-med);
+    line-height: 1.7;
+    max-width: 540px;
+  }
+
+  /* HOW IT WORKS */
+  .how-section { background: var(--gray-light); }
+  .steps-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 2rem;
+    margin-top: 3rem;
+  }
+  .step-card {
+    background: var(--white);
+    border-radius: 6px;
+    padding: 2rem;
+    border: 1px solid var(--border);
+    transition: all 0.3s;
+  }
+  .step-card:hover {
+    box-shadow: 0 8px 24px rgba(0,0,0,0.08);
+    border-color: var(--tan);
+  }
+  .step-num {
+    width: 44px;
+    height: 44px;
+    background: var(--black);
+    color: var(--white);
+    border-radius: 4px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Syne', sans-serif;
+    font-size: 1.2rem;
+    font-weight: 700;
+    margin-bottom: 1.2rem;
+  }
+  .step-card h3 {
+    font-family: 'Syne', sans-serif;
+    font-size: 1.1rem;
+    margin-bottom: 0.6rem;
+    font-weight: 600;
+  }
+  .step-card p {
+    font-size: 0.88rem;
+    color: var(--gray-med);
+    line-height: 1.6;
+  }
+
+  /* COURSES */
+  .courses-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 1.5rem;
+  }
+  .course-card {
+    border-radius: 6px;
+    overflow: hidden;
+    border: 1px solid var(--border);
+    background: var(--white);
+    cursor: pointer;
+    transition: all 0.3s;
+  }
+  .course-card:hover {
+    box-shadow: 0 12px 32px rgba(0,0,0,0.1);
+    border-color: var(--tan);
+  }
+  .course-thumb {
+    height: 160px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 3.5rem;
+    background: linear-gradient(135deg, var(--gray-light) 0%, var(--tan-light) 100%);
+  }
+  .course-body { padding: 1.5rem; }
+  .course-badge {
+    display: inline-block;
+    background: var(--tan-light);
+    color: var(--black);
+    font-size: 0.65rem;
+    font-weight: 700;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    padding: 0.3rem 0.8rem;
+    border-radius: 3px;
+    margin-bottom: 0.8rem;
+  }
+  .course-card h3 {
+    font-family: 'Syne', sans-serif;
+    font-size: 1.1rem;
+    margin-bottom: 0.4rem;
+    font-weight: 600;
+  }
+  .course-card p {
+    font-size: 0.85rem;
+    color: var(--gray-med);
+    line-height: 1.6;
+    margin-bottom: 1rem;
+  }
+  .course-meta {
+    display: flex;
+    gap: 1.2rem;
+    font-size: 0.75rem;
+    color: var(--gray-med);
+  }
+
+  /* REWARDS */
+  .rewards-section { background: var(--black); color: var(--white); }
+  .rewards-section .section-label { color: var(--tan); }
+  .rewards-section .section-title { color: var(--white); }
+  .rewards-section .section-sub { color: rgba(255,255,255,0.6); }
+
+  .rewards-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 1.5rem;
+    margin-top: 3rem;
+  }
+  .reward-card {
+    background: var(--accent);
+    border: 1px solid var(--gray-dark);
+    border-radius: 6px;
+    padding: 2rem;
+    text-align: center;
+    transition: all 0.3s;
+  }
+  .reward-card:hover { background: var(--gray-med); }
+  .reward-icon { font-size: 2.4rem; margin-bottom: 1rem; }
+  .reward-card h3 { font-size: 0.95rem; font-weight: 600; margin-bottom: 0.4rem; }
+  .reward-card p { font-size: 0.8rem; color: rgba(255,255,255,0.6); line-height: 1.5; }
+  .reward-val {
+    display: inline-block;
+    margin-top: 0.8rem;
+    background: var(--tan);
+    color: var(--black);
+    font-size: 0.75rem;
+    font-weight: 700;
+    padding: 0.3rem 0.8rem;
+    border-radius: 3px;
+  }
+
+  /* PRICING */
+  .pricing-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 2rem;
+    margin-top: 3rem;
+    max-width: 950px;
+    margin-left: auto;
+    margin-right: auto;
+  }
+  .price-card {
+    border-radius: 6px;
+    padding: 2.2rem;
+    border: 2px solid var(--border);
+    background: var(--white);
+    position: relative;
+    transition: all 0.3s;
+  }
+  .price-card:hover { border-color: var(--tan); box-shadow: 0 12px 32px rgba(0,0,0,0.08); }
+  .price-card.featured {
+    border-color: var(--black);
+    background: var(--black);
+    color: var(--white);
+    box-shadow: 0 16px 40px rgba(0,0,0,0.15);
+  }
+  .popular-tag {
+    position: absolute;
+    top: -12px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: var(--tan);
+    color: var(--black);
+    font-size: 0.65rem;
+    font-weight: 700;
+    letter-spacing: 1px;
+    padding: 0.3rem 1rem;
+    border-radius: 3px;
+    text-transform: uppercase;
+  }
+  .plan-name {
+    font-family: 'Syne', sans-serif;
+    font-size: 1.4rem;
+    font-weight: 700;
+    margin-bottom: 0.3rem;
+  }
+  .plan-sub {
+    font-size: 0.8rem;
+    color: var(--gray-med);
+    margin-bottom: 1.4rem;
+  }
+  .price-card.featured .plan-sub { color: rgba(255,255,255,0.6); }
+  .plan-price {
+    font-family: 'Syne', sans-serif;
+    font-size: 2.8rem;
+    font-weight: 700;
+    line-height: 1;
+    margin-bottom: 0.4rem;
+  }
+  .plan-price sup { font-size: 1rem; vertical-align: top; margin-right: 0.2rem; }
+  .plan-price span { font-size: 0.9rem; font-weight: 500; opacity: 0.6; }
+  .plan-features {
+    list-style: none;
+    margin: 1.6rem 0 2rem;
+  }
+  .plan-features li {
+    font-size: 0.85rem;
+    padding: 0.5rem 0;
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    border-bottom: 1px solid var(--border);
+    color: var(--gray-med);
+  }
+  .price-card.featured .plan-features li {
+    border-color: rgba(255,255,255,0.1);
+    color: rgba(255,255,255,0.8);
+  }
+  .check { color: var(--tan); font-weight: 700; }
+  .plan-btn {
+    width: 100%;
+    padding: 0.9rem;
+    border-radius: 4px;
+    font-family: 'Space Grotesk', sans-serif;
+    font-weight: 600;
+    font-size: 0.9rem;
+    cursor: pointer;
+    transition: all 0.3s;
+    border: 2px solid var(--border);
+    background: var(--white);
+    color: var(--black);
+  }
+  .price-card:not(.featured) .plan-btn:hover {
+    background: var(--black);
+    color: var(--white);
+    border-color: var(--black);
+  }
+  .price-card.featured .plan-btn {
+    background: var(--tan);
+    color: var(--black);
+    border-color: var(--tan);
+  }
+  .price-card.featured .plan-btn:hover {
+    background: var(--white);
+    color: var(--black);
+  }
+
+  /* TESTIMONIALS */
+  .testimonials-section { background: var(--gray-light); }
+  .testi-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 1.5rem;
+    margin-top: 3rem;
+  }
+  .testi-card {
+    background: var(--white);
+    border-radius: 6px;
+    padding: 2rem;
+    border: 1px solid var(--border);
+  }
+  .stars { color: var(--tan); font-size: 1.1rem; margin-bottom: 1rem; }
+  .testi-text {
+    font-size: 0.9rem;
+    line-height: 1.8;
+    color: var(--black);
+    margin-bottom: 1.2rem;
+    font-style: italic;
+  }
+  .testi-author { font-weight: 600; font-size: 0.85rem; }
+  .testi-school { font-size: 0.75rem; color: var(--gray-med); }
+
+  /* CTA SECTION */
+  .cta-section {
+    background: var(--black);
+    color: var(--white);
+    padding: 4rem 3rem;
+    text-align: center;
+  }
+  .cta-section h2 {
+    font-family: 'Syne', sans-serif;
+    font-size: 2.4rem;
+    color: var(--white);
+    margin-bottom: 1rem;
+    font-weight: 700;
+    letter-spacing: -0.5px;
+  }
+  .cta-section p {
+    color: rgba(255,255,255,0.7);
+    margin-bottom: 2rem;
+    font-size: 1rem;
+  }
+
+  /* FOOTER */
+  footer {
+    background: var(--black);
+    color: var(--white);
+    padding: 3rem;
+    text-align: center;
+    border-top: 1px solid var(--gray-dark);
+  }
+  footer .logo {
+    font-size: 1.8rem;
+    font-weight: 700;
+    color: var(--white);
+    display: block;
+    margin-bottom: 1rem;
+    cursor: pointer;
+  }
+  footer p {
+    font-size: 0.75rem;
+    color: rgba(255,255,255,0.5);
+  }
+  footer p:first-of-type { margin-bottom: 0.3rem; }
+
+  /* PARENT/GREEK LANDING */
+  .parent-hero, .greek-hero {
+    min-height: calc(100vh - 88px);
+    background: linear-gradient(135deg, var(--black) 0%, var(--gray-dark) 100%);
+    display: flex;
+    align-items: center;
+    padding: 4rem 3rem;
+    position: relative;
+    overflow: hidden;
+  }
+  .parent-hero::before, .greek-hero::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse 70% 60% at 80% 50%, rgba(212, 196, 176, 0.08) 0%, transparent 70%);
+  }
+  .parent-hero-content, .greek-hero-content {
+    position: relative;
+    max-width: 640px;
+    z-index: 2;
+  }
+  .parent-eyebrow, .greek-eyebrow {
+    display: inline-block;
+    background: rgba(212, 196, 176, 0.15);
+    color: var(--tan);
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    padding: 0.5rem 1.2rem;
+    border-radius: 4px;
+    margin-bottom: 1.5rem;
+  }
+  .parent-hero h1, .greek-hero h1 {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(2.8rem, 5.5vw, 4.8rem);
+    line-height: 1.08;
+    font-weight: 700;
+    color: var(--white);
+    margin-bottom: 1.5rem;
+    letter-spacing: -0.5px;
+  }
+  .parent-hero h1 em, .greek-hero h1 em { color: var(--tan); font-style: italic; }
+  .parent-hero p, .greek-hero p {
+    font-size: 1.05rem;
+    line-height: 1.8;
+    color: rgba(255,255,255,0.65);
+    margin-bottom: 2.5rem;
+  }
+  .parent-actions, .greek-actions {
+    display: flex;
+    gap: 1.2rem;
+    flex-wrap: wrap;
+  }
+  .btn-parent-primary, .btn-greek-primary {
+    background: var(--tan);
+    color: var(--black);
+    border: 2px solid var(--tan);
+    padding: 0.85rem 2rem;
+    border-radius: 4px;
+    font-family: 'Space Grotesk', sans-serif;
+    font-weight: 600;
+    font-size: 0.9rem;
+    cursor: pointer;
+    transition: all 0.3s;
+  }
+  .btn-parent-primary:hover, .btn-greek-primary:hover {
+    background: var(--white);
+    color: var(--black);
+    border-color: var(--white);
+  }
+  .btn-parent-ghost, .btn-greek-ghost {
+    background: transparent;
+    color: rgba(255,255,255,0.8);
+    border: 2px solid rgba(255,255,255,0.3);
+    padding: 0.85rem 2rem;
+    border-radius: 4px;
+    font-family: 'Space Grotesk', sans-serif;
+    font-weight: 600;
+    font-size: 0.9rem;
+    cursor: pointer;
+    transition: all 0.3s;
+  }
+  .btn-parent-ghost:hover, .btn-greek-ghost:hover {
+    background: rgba(255,255,255,0.1);
+    color: var(--white);
+    border-color: var(--white);
+  }
+
+  .parent-trust-bar, .greek-trust-bar {
+    display: flex;
+    gap: 3rem;
+    margin-top: 3.5rem;
+    padding-top: 2rem;
+    border-top: 1px solid rgba(255,255,255,0.1);
+  }
+  .trust-item .t-num, .greek-trust-num {
+    font-family: 'Syne', sans-serif;
+    font-size: 2.1rem;
+    font-weight: 700;
+    color: var(--tan);
+  }
+  .trust-item .t-label, .greek-trust-label {
+    font-size: 0.75rem;
+    color: rgba(255,255,255,0.5);
+    line-height: 1.5;
+    margin-top: 0.2rem;
+  }
+
+  /* PARENT/GREEK SECTIONS */
+  .parent-section, .greek-section { padding: 5rem 3rem; }
+  .parent-section-light, .greek-section-light { background: var(--white); }
+  .parent-section-silver, .greek-section-silver { background: var(--gray-light); }
+  .parent-section-navy, .greek-section-navy { background: var(--black); color: var(--white); }
+  .parent-section .section-label,
+  .greek-section .section-label { color: var(--tan); }
+  .parent-section-navy .section-title,
+  .greek-section-navy .section-title { color: var(--white); }
+
+  .parent-value-grid, .greek-feature-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 2rem;
+    margin-top: 3rem;
+  }
+  .parent-value-card, .greek-feature-card {
+    background: var(--white);
+    border-radius: 6px;
+    padding: 2rem;
+    border: 1px solid var(--border);
+    transition: all 0.3s;
+  }
+  .parent-value-card:hover, .greek-feature-card:hover {
+    box-shadow: 0 12px 32px rgba(0,0,0,0.08);
+    border-color: var(--tan);
+  }
+  .parent-section-navy .parent-value-card,
+  .greek-section-navy .greek-feature-card {
+    background: var(--accent);
+    border-color: var(--gray-dark);
+  }
+  .pvc-icon, .gfc-icon { font-size: 2.2rem; margin-bottom: 1rem; }
+  .pvc-num {
+    font-family: 'Syne', sans-serif;
+    font-size: 2rem;
+    font-weight: 700;
+    color: var(--tan);
+    margin-bottom: 0.3rem;
+  }
+  .parent-value-card h3, .greek-feature-card h3 {
+    font-family: 'Syne', sans-serif;
+    font-size: 1.1rem;
+    margin-bottom: 0.5rem;
+    font-weight: 600;
+  }
+  .parent-value-card p, .greek-feature-card p {
+    font-size: 0.85rem;
+    color: var(--gray-med);
+    line-height: 1.7;
+  }
+  .parent-section-navy .parent-value-card h3,
+  .greek-section-navy .greek-feature-card h3 { color: var(--white); }
+  .parent-section-navy .parent-value-card p,
+  .greek-section-navy .greek-feature-card p { color: rgba(255,255,255,0.6); }
+
+  /* DASHBOARD */
+  #dashboard-view { background: var(--gray-light); }
+  .dash-layout { display: grid; grid-template-columns: 260px 1fr; min-height: calc(100vh - 88px); }
+  .sidebar {
+    background: var(--black);
+    padding: 2rem 1.5rem;
+    position: sticky;
+    top: 88px;
+    height: calc(100vh - 88px);
+    overflow-y: auto;
+    border-right: 1px solid var(--gray-dark);
+  }
+  .sidebar-greeting { margin-bottom: 2rem; padding-bottom: 1.5rem; border-bottom: 1px solid rgba(212,196,176,0.2); }
+  .sidebar-greeting .label { font-size: 0.65rem; color: rgba(255,255,255,0.5); text-transform: uppercase; letter-spacing: 1px; }
+  .sidebar-greeting .name { font-family: 'Syne', sans-serif; font-size: 1.4rem; color: var(--white); margin-top: 0.3rem; font-weight: 700; }
+  .sidebar-nav { list-style: none; }
+  .sidebar-nav a {
+    display: flex;
+    align-items: center;
+    gap: 0.7rem;
+    padding: 0.7rem 1rem;
+    border-radius: 4px;
+    font-size: 0.85rem;
+    color: rgba(255,255,255,0.6);
+    cursor: pointer;
+    transition: all 0.2s;
+    text-decoration: none;
+  }
+  .sidebar-nav a:hover, .sidebar-nav a.active { background: rgba(212,196,176,0.1); color: var(--tan); }
+  .sidebar-progress { margin-top: 2rem; padding-top: 1.5rem; border-top: 1px solid rgba(212,196,176,0.2); }
+  .sidebar-progress .label { font-size: 0.7rem; color: rgba(255,255,255,0.5); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 0.8rem; }
+  .progress-bar { height: 6px; background: rgba(212,196,176,0.15); border-radius: 3px; overflow: hidden; }
+  .progress-fill { height: 100%; background: var(--tan); border-radius: 3px; transition: width 0.4s ease; }
+  .progress-text { font-size: 0.75rem; color: rgba(255,255,255,0.5); margin-top: 0.5rem; }
+
+  .dash-main { padding: 2.5rem; }
+  .dash-header { margin-bottom: 2.5rem; }
+  .dash-header h2 {
+    font-family: 'Syne', sans-serif;
+    font-size: 1.9rem;
+    font-weight: 700;
+    letter-spacing: -0.5px;
+  }
+  .dash-header p { color: var(--gray-med); font-size: 0.88rem; margin-top: 0.4rem; }
+  .dash-stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    gap: 1.2rem;
+    margin-bottom: 2.5rem;
+  }
+  .dash-stat {
+    background: var(--white);
+    border-radius: 6px;
+    padding: 1.4rem;
+    border: 1px solid var(--border);
+  }
+  .dash-stat .label { font-size: 0.7rem; color: var(--gray-med); text-transform: uppercase; letter-spacing: 1px; }
+  .dash-stat .value {
+    font-family: 'Syne', sans-serif;
+    font-size: 2rem;
+    font-weight: 700;
+    color: var(--tan);
+    margin-top: 0.3rem;
+  }
+  .dash-section-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 1.3rem;
+    font-weight: 700;
+    margin-bottom: 1.2rem;
+    letter-spacing: -0.5px;
+  }
+  .module-list { display: flex; flex-direction: column; gap: 1rem; margin-bottom: 2.5rem; }
+  .module-item {
+    background: var(--white);
+    border-radius: 6px;
+    padding: 1.4rem;
+    border: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    gap: 1.2rem;
+    cursor: pointer;
+    transition: all 0.3s;
+  }
+  .module-item:hover { box-shadow: 0 8px 24px rgba(0,0,0,0.08); border-color: var(--tan); }
+  .module-item.locked { opacity: 0.5; cursor: not-allowed; }
+  .module-icon {
+    width: 50px;
+    height: 50px;
+    border-radius: 4px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.4rem;
+    flex-shrink: 0;
+    background: var(--tan-light);
+  }
+  .module-item.completed .module-icon { background: var(--tan); }
+  .module-info { flex: 1; }
+  .module-info h4 { font-weight: 600; font-size: 0.9rem; margin-bottom: 0.2rem; }
+  .module-info p { font-size: 0.78rem; color: var(--gray-med); }
+  .module-status {
+    font-size: 0.75rem;
+    font-weight: 700;
+    padding: 0.3rem 0.8rem;
+    border-radius: 3px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+  .status-done { background: var(--tan-light); color: var(--black); }
+  .status-next { background: var(--black); color: var(--tan); }
+  .status-locked { background: var(--gray-light); color: var(--gray-med); }
+
+  .rewards-panel {
+    background: var(--black);
+    border-radius: 6px;
+    padding: 2rem;
+    color: var(--white);
+    margin-bottom: 2.5rem;
+  }
+  .rewards-panel h3 { font-family: 'Syne', sans-serif; font-size: 1.2rem; margin-bottom: 1.5rem; font-weight: 700; }
+  .reward-items { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 1rem; }
+  .reward-item {
+    background: var(--accent);
+    border: 1px solid var(--gray-dark);
+    border-radius: 4px;
+    padding: 1.2rem;
+    text-align: center;
+  }
+  .reward-item .icon { font-size: 1.8rem; margin-bottom: 0.6rem; }
+  .reward-item h4 { font-size: 0.8rem; font-weight: 600; margin-bottom: 0.2rem; }
+  .reward-item p { font-size: 0.7rem; color: rgba(255,255,255,0.5); }
+  .reward-item.earned { border-color: var(--tan); background: rgba(212,196,176,0.1); }
+  .reward-item.earned h4 { color: var(--tan); }
+  .earned-tag { display: inline-block; background: var(--tan); color: var(--black); font-size: 0.65rem; font-weight: 700; padding: 0.2rem 0.6rem; border-radius: 2px; margin-top: 0.3rem; }
+
+  /* VIDEO VIEW */
+  #video-view { background: var(--black); }
+  .video-layout { display: grid; grid-template-columns: 1fr 300px; min-height: 100vh; padding-top: 88px; }
+  .video-main { padding: 2rem; }
+  .video-player {
+    background: var(--accent);
+    border-radius: 6px;
+    aspect-ratio: 16/9;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    overflow: hidden;
+    margin-bottom: 2rem;
+    border: 1px solid var(--gray-dark);
+  }
+  .video-placeholder { text-align: center; color: var(--white); }
+  .play-btn {
+    width: 76px;
+    height: 76px;
+    background: var(--tan);
+    border-radius: 4px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.8rem;
+    cursor: pointer;
+    margin: 0 auto 1rem;
+    transition: all 0.3s;
+  }
+  .play-btn:hover { transform: scale(1.08); }
+  .video-placeholder h3 {
+    font-family: 'Syne', sans-serif;
+    font-size: 1.4rem;
+    color: var(--white);
+    margin-bottom: 0.4rem;
+    font-weight: 700;
+  }
+  .video-placeholder p { font-size: 0.85rem; color: rgba(255,255,255,0.5); }
+  .video-info { color: var(--white); }
+  .video-info h2 { font-family: 'Syne', sans-serif; font-size: 1.5rem; margin-bottom: 0.6rem; font-weight: 700; }
+  .video-info p { font-size: 0.88rem; color: rgba(255,255,255,0.65); line-height: 1.7; margin-bottom: 1.5rem; }
+  .video-actions { display: flex; gap: 1rem; }
+  .btn-video {
+    padding: 0.75rem 1.8rem;
+    border-radius: 4px;
+    font-family: 'Space Grotesk', sans-serif;
+    font-weight: 600;
+    font-size: 0.88rem;
+    cursor: pointer;
+    transition: all 0.3s;
+    border: 2px solid var(--tan);
+  }
+  .btn-video.primary { background: var(--tan); color: var(--black); }
+  .btn-video.primary:hover { background: var(--white); }
+  .btn-video.ghost { background: transparent; color: var(--tan); }
+  .btn-video.ghost:hover { background: rgba(212,196,176,0.1); }
+
+  .video-sidebar {
+    background: var(--accent);
+    padding: 2rem 1.5rem;
+    border-left: 1px solid var(--gray-dark);
+    overflow-y: auto;
+  }
+  .video-sidebar h3 { font-family: 'Syne', sans-serif; font-size: 1rem; color: var(--white); margin-bottom: 1.2rem; font-weight: 700; }
+  .lesson-list { list-style: none; }
+  .lesson-item {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.85rem;
+    border-radius: 4px;
+    cursor: pointer;
+    transition: all 0.2s;
+    margin-bottom: 0.4rem;
+  }
+  .lesson-item:hover { background: rgba(212,196,176,0.1); }
+  .lesson-item.active { background: rgba(212,196,176,0.15); }
+  .lesson-dot {
+    width: 28px;
+    height: 28px;
+    border-radius: 3px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.65rem;
+    font-weight: 700;
+    flex-shrink: 0;
+  }
+  .dot-done { background: var(--tan); color: var(--black); }
+  .dot-current { background: rgba(212,196,176,0.3); color: var(--tan); }
+  .dot-pending { background: var(--gray-dark); color: rgba(255,255,255,0.4); }
+  .lesson-label { font-size: 0.8rem; color: rgba(255,255,255,0.7); }
+  .lesson-item.active .lesson-label { color: var(--white); font-weight: 500; }
+  .lesson-duration { font-size: 0.7rem; color: rgba(255,255,255,0.4); margin-left: auto; }
+
+  /* MODALS */
+  .modal-overlay { display: none; position: fixed; inset: 0; z-index: 300; background: rgba(0,0,0,0.8); align-items: center; justify-content: center; }
+  .modal-overlay.open { display: flex; }
+  .modal {
+    background: var(--white);
+    border-radius: 6px;
+    padding: 2.5rem;
+    max-width: 500px;
+    width: 90%;
+    position: relative;
+    animation: modalIn 0.3s ease;
+  }
+  @keyframes modalIn { from { opacity: 0; transform: scale(0.95) translateY(20px); } to { opacity: 1; transform: scale(1) translateY(0); } }
+  .modal-close {
+    position: absolute;
+    top: 1.2rem;
+    right: 1.2rem;
+    background: var(--gray-light);
+    border: none;
+    width: 36px;
+    height: 36px;
+    border-radius: 3px;
+    font-size: 1.2rem;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s;
+  }
+  .modal-close:hover { background: var(--tan-light); }
+  .modal h2 {
+    font-family: 'Syne', sans-serif;
+    font-size: 1.6rem;
+    margin-bottom: 0.5rem;
+    font-weight: 700;
+    letter-spacing: -0.5px;
+  }
+  .modal .subtitle { font-size: 0.88rem; color: var(--gray-med); margin-bottom: 1.8rem; }
+  .form-group { margin-bottom: 1.2rem; }
+  .form-group label { display: block; font-size: 0.8rem; font-weight: 600; margin-bottom: 0.4rem; text-transform: uppercase; letter-spacing: 0.5px; }
+  .form-group input, .form-group select {
+    width: 100%;
+    padding: 0.85rem;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 0.88rem;
+    background: var(--white);
+    outline: none;
+    transition: all 0.2s;
+  }
+  .form-group input:focus, .form-group select:focus { border-color: var(--tan); background: var(--gray-light); }
+  .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+
+  /* TOAST */
+  .toast {
+    position: fixed;
+    bottom: 2rem;
+    right: 2rem;
+    z-index: 400;
+    background: var(--black);
+    color: var(--white);
+    padding: 1rem 1.5rem;
+    border-radius: 4px;
+    font-size: 0.88rem;
+    display: flex;
+    align-items: center;
+    gap: 0.8rem;
+    border: 1px solid var(--gray-dark);
+    transform: translateY(120px);
+    opacity: 0;
+    transition: all 0.35s ease;
+  }
+  .toast.show { transform: translateY(0); opacity: 1; }
+  .toast .t-icon { font-size: 1.2rem; }
+
+  /* SCROLLBAR */
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: var(--gray-light); }
+  ::-webkit-scrollbar-thumb { background: var(--tan); border-radius: 3px; }
+
+  /* RESPONSIVE */
+  @media (max-width: 768px) {
+    nav { padding: 1rem 1.5rem; }
+    .hero, .parent-hero, .greek-hero { padding: 3.5rem 1.5rem 3rem; }
+    section, .parent-section, .greek-section { padding: 3rem 1.5rem; }
+    .dash-layout { grid-template-columns: 1fr; }
+    .sidebar { display: none; }
+    .video-layout { grid-template-columns: 1fr; }
+    .video-sidebar { display: none; }
+    .form-row { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<!-- AUDIENCE SWITCHER -->
+<div class="audience-bar">
+  <button class="aud-btn active-student" id="aud-student" onclick="switchAudience('student')">🎓 For Students</button>
+  <div class="aud-divider"></div>
+  <button class="aud-btn" id="aud-parent" onclick="switchAudience('parent')">🏡 For Parents</button>
+  <div class="aud-divider"></div>
+  <button class="aud-btn" id="aud-greek" onclick="switchAudience('greek')">🏛️ Greek Chapters</button>
+</div>
+
+<!-- NAV -->
+<nav id="main-nav">
+  <div class="logo" id="nav-logo" onclick="goHome()">Splice<span>.</span></div>
+  <div id="nav-right">
+    <button class="nav-cta" id="nav-cta-btn" onclick="openSignup('student')">Start Free Trial</button>
+  </div>
+</nav>
+
+<!-- ==================== STUDENT VIEW ==================== -->
+<div id="student-view" class="view active">
+
+  <section class="hero">
+    <div class="hero-content">
+      <div class="hero-eyebrow">🛡️ For College Women, By Design</div>
+      <h1>Be Prepared.<br>Be Confident.<br><em>Be Splice.</em></h1>
+      <p>The first self-defense platform built specifically for college women. Learn real skills, carry real tools, and earn real rewards — all in one place.</p>
+      <div class="hero-actions">
+        <button class="btn-primary" onclick="openSignup('student')">Start Free Trial</button>
+        <button class="btn-secondary" onclick="showView('dashboard')">Explore Courses</button>
+      </div>
+      <div class="hero-stats">
+        <div><div class="stat-num">1 in 3</div><div class="stat-label">Women experience violence</div></div>
+        <div><div class="stat-num">74%</div><div class="stat-label">Higher risk for college women</div></div>
+        <div><div class="stat-num">80%</div><div class="stat-label">Risk reduction with training</div></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="how-section">
+    <div style="max-width:1100px;margin:0 auto">
+      <div class="section-label">How It Works</div>
+      <h2 class="section-title">Three steps to a safer you</h2>
+      <div class="steps-grid">
+        <div class="step-card"><div class="step-num">1</div><h3>Subscribe & Gear Up</h3><p>Choose your plan, receive your Splice device, and unlock your training dashboard immediately.</p></div>
+        <div class="step-card"><div class="step-num">2</div><h3>Train at Your Pace</h3><p>Work through structured modules on situational awareness, de-escalation, physical defense, and device mastery.</p></div>
+        <div class="step-card"><div class="step-num">3</div><h3>Earn Real Rewards</h3><p>Complete modules and pass knowledge checks to unlock gift cards to Ulta, Starbucks, and brands you love.</p></div>
+        <div class="step-card"><div class="step-num">4</div><h3>Join the Community</h3><p>Connect with thousands of college women building confidence together. Share tips, cheer each other on, stay safe.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section style="padding:5rem 3rem;background:white">
+    <div style="max-width:1100px;margin:0 auto">
+      <div style="display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:1rem;margin-bottom:2.8rem">
+        <div><div class="section-label">Curriculum</div><h2 class="section-title">What you'll master</h2></div>
+        <button class="btn-primary" onclick="showView('dashboard')">View Full Curriculum</button>
+      </div>
+      <div class="courses-grid">
+        <div class="course-card" onclick="openSignup('student')"><div class="course-thumb">👁️</div><div class="course-body"><div class="course-badge">Module 1 — Free</div><h3>Situational Awareness</h3><p>Learn to read your environment and identify threats early before anything escalates.</p><div class="course-meta"><span>📹 4 lessons</span><span>⏱ 25 min</span></div></div></div>
+        <div class="course-card" onclick="openSignup('student')"><div class="course-thumb">🗣️</div><div class="course-body"><div class="course-badge">Module 2</div><h3>De-escalation & Escape</h3><p>Master verbal and non-verbal techniques to defuse tension and create exits.</p><div class="course-meta"><span>📹 5 lessons</span><span>⏱ 30 min</span></div></div></div>
+        <div class="course-card" onclick="openSignup('student')"><div class="course-thumb">✊</div><div class="course-body"><div class="course-badge">Module 3</div><h3>Physical Defense Basics</h3><p>Essential strikes, blocks, and release techniques — no martial arts experience needed.</p><div class="course-meta"><span>📹 6 lessons</span><span>⏱ 45 min</span></div></div></div>
+        <div class="course-card" onclick="openSignup('student')"><div class="course-thumb">🔑</div><div class="course-body"><div class="course-badge">Module 4 — Device</div><h3>Mastering Your Splice</h3><p>A complete walkthrough of all three layers of Splice protection — alarm, pepper spray, blade.</p><div class="course-meta"><span>📹 5 lessons</span><span>⏱ 35 min</span></div></div></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="rewards-section">
+    <div style="max-width:1100px;margin:0 auto">
+      <div class="section-label">Rewards Program</div>
+      <h2 class="section-title">Learn. Train. Get rewarded.</h2>
+      <p class="section-sub" style="color:rgba(255,255,255,0.6)">We believe staying safe should come with a little something extra. Complete modules and pass quizzes to unlock real gift cards.</p>
+      <div class="rewards-grid">
+        <div class="reward-card"><div class="reward-icon">☕</div><h3>Starbucks Gift Card</h3><p>Complete Module 1 + quiz</p><div class="reward-val">$5 reward</div></div>
+        <div class="reward-card"><div class="reward-icon">💄</div><h3>Ulta Beauty Gift Card</h3><p>Complete all 4 core modules</p><div class="reward-val">$15 reward</div></div>
+        <div class="reward-card"><div class="reward-icon">🛍️</div><h3>Amazon Gift Card</h3><p>Refer 2 friends who subscribe</p><div class="reward-val">$10 reward</div></div>
+        <div class="reward-card"><div class="reward-icon">🏆</div><h3>Champion Bundle</h3><p>All modules + community challenge</p><div class="reward-val">$25 bundle</div></div>
+      </div>
+    </div>
+  </section>
+
+  <section style="padding:5rem 3rem;background:white">
+    <div style="max-width:1100px;margin:0 auto;text-align:center">
+      <div class="section-label">Pricing</div>
+      <h2 class="section-title">Simple, transparent plans</h2>
+      <p class="section-sub" style="margin:0 auto">Start free, go deeper when you're ready. Every plan includes community access and mobile app.</p>
+      <div class="pricing-grid">
+        <div class="price-card"><div class="plan-name">Free Trial</div><div class="plan-sub">Try before you commit</div><div class="plan-price"><sup>$</sup>0<span>/mo</span></div><ul class="plan-features"><li><span class="check">✓</span>Module 1 full access</li><li><span class="check">✓</span>Community access</li><li><span class="check">✓</span>Splice device demo video</li><li><span class="check">✓</span>$5 Starbucks reward eligible</li></ul><button class="plan-btn" onclick="openSignup('student')">Get Started Free</button></div>
+        <div class="price-card featured"><div class="popular-tag">Most Popular</div><div class="plan-name">Student</div><div class="plan-sub">Everything you need</div><div class="plan-price"><sup>$</sup>9<span>/mo</span></div><ul class="plan-features"><li><span class="check">✓</span>All 6 training modules</li><li><span class="check">✓</span>Splice device included</li><li><span class="check">✓</span>Full rewards program</li><li><span class="check">✓</span>Live Q&A sessions</li><li><span class="check">✓</span>Campus safety resource hub</li></ul><button class="plan-btn" onclick="openSignup('student')">Start Student Plan</button></div>
+        <div class="price-card"><div class="plan-name">Squad</div><div class="plan-sub">For you + 4 friends</div><div class="plan-price"><sup>$</sup>29<span>/mo</span></div><ul class="plan-features"><li><span class="check">✓</span>5 Student accounts</li><li><span class="check">✓</span>5 Splice devices</li><li><span class="check">✓</span>Group challenges & rewards</li><li><span class="check">✓</span>Priority support</li></ul><button class="plan-btn" onclick="openSignup('student')">Build Your Squad</button></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="testimonials-section">
+    <div style="max-width:1100px;margin:0 auto">
+      <div class="section-label">Community</div>
+      <h2 class="section-title">Women who feel the difference</h2>
+      <div class="testi-grid">
+        <div class="testi-card"><div class="stars">★★★★★</div><p class="testi-text">"I used to avoid walking to my car at night. After Module 3, I walk differently — not just more carefully, but more confidently. That shift in mindset is priceless."</p><div class="testi-author">Madison T.</div><div class="testi-school">University of Alabama, Junior</div></div>
+        <div class="testi-card"><div class="stars">★★★★★</div><p class="testi-text">"The Starbucks gift card was a fun bonus, but honestly the real reward was knowing I have actual skills now. The situational awareness module changed how I see the world."</p><div class="testi-author">Priya K.</div><div class="testi-school">Georgia Tech, Sophomore</div></div>
+        <div class="testi-card"><div class="stars">★★★★★</div><p class="testi-text">"My whole sorority chapter signed up for the squad plan. Our GroupMe is filled with safety tips now. We look out for each other so differently."</p><div class="testi-author">Chloe R.</div><div class="testi-school">Ole Miss, Senior</div></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="cta-section">
+    <h2>Your safety starts today.</h2>
+    <p>Join thousands of college women building confidence on and off campus.</p>
+    <button class="btn-secondary" style="border-color:white;color:white" onclick="openSignup('student')">Get Started — It's Free</button>
+  </section>
+
+  <footer><span class="logo" onclick="goHome()">Splice<span>.</span></span><p>© 2025 Splice Safety, LLC · University of Alabama · hello@splicethis.com</p><p style="margin-top:0.3rem;font-size:0.7rem">Empowering women through education, community, and innovation.</p></footer>
+</div>
+
+<!-- ==================== PARENT VIEW ==================== -->
+<div id="parent-view" class="view">
+  <div class="parent-hero">
+    <div class="parent-hero-content">
+      <div class="parent-eyebrow">🏡 For Parents & Families</div>
+      <h1>Give Her the Gift<br>of <em>Confidence.</em></h1>
+      <p>As a parent, you can't always be there. But with Splice, you can ensure your daughter has the skills, tools, and community to stay safe — wherever college takes her.</p>
+      <div class="parent-actions">
+        <button class="btn-parent-primary" onclick="openSignup('parent')">Gift Splice Now</button>
+        <button class="btn-parent-ghost" onclick="document.getElementById('parent-how').scrollIntoView({behavior:'smooth'})">Learn How It Works</button>
+      </div>
+      <div class="parent-trust-bar">
+        <div class="trust-item"><div class="t-num">50K+</div><div class="t-label">Students protected</div></div>
+        <div class="trust-item"><div class="t-num">4.9★</div><div class="t-label">Average parent rating</div></div>
+        <div class="trust-item"><div class="t-num">80%</div><div class="t-label">Risk reduction with training</div></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="parent-how" class="parent-section parent-section-light">
+    <div style="max-width:1100px;margin:0 auto">
+      <div class="section-label">Why Parents Choose Splice</div>
+      <h2 class="section-title">More than a gift.<br>A layer of protection.</h2>
+      <p class="section-sub">Splice gives your daughter real-world skills, a certified safety device, and a community — all delivered through a platform parents trust.</p>
+      <div class="parent-value-grid">
+        <div class="parent-value-card"><div class="pvc-icon">🎓</div><h3>Expert-Designed Curriculum</h3><p>Our modules are built around real self-defense science — situational awareness, de-escalation, physical defense, and device mastery. No fluff, just skills.</p></div>
+        <div class="parent-value-card"><div class="pvc-icon">📊</div><div class="pvc-num">Progress</div><h3>Insights</h3><p>Receive monthly progress emails so you know how your daughter is advancing through the curriculum.</p></div>
+        <div class="parent-value-card"><div class="pvc-icon">📦</div><h3>Device Delivered to Her Door</h3><p>Every paid plan includes the Splice safety device — shipped directly to her dorm or apartment.</p></div>
+        <div class="parent-value-card"><div class="pvc-icon">💬</div><h3>Parent Community</h3><p>Join our private parent forum to connect with other families and stay informed about college safety trends.</p></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="parent-section parent-section-silver">
+    <div style="max-width:1100px;margin:0 auto">
+      <div class="section-label">The Curriculum</div>
+      <h2 class="section-title">What she'll learn</h2>
+      <p class="section-sub">Six research-backed modules that build real confidence and competence.</p>
+      <div class="courses-grid">
+        <div class="course-card"><div class="course-thumb">👁️</div><div class="course-body"><div class="course-badge">Module 1 — Free</div><h3>Situational Awareness</h3><p>Reading environments and identifying threats early.</p><div class="course-meta"><span>📹 4 lessons</span><span>⏱ 25 min</span></div></div></div>
+        <div class="course-card"><div class="course-thumb">🗣️</div><div class="course-body"><div class="course-badge">Module 2</div><h3>De-escalation & Escape</h3><p>Verbal techniques and how to exit dangerous situations.</p><div class="course-meta"><span>📹 5 lessons</span><span>⏱ 30 min</span></div></div></div>
+        <div class="course-card"><div class="course-thumb">✊</div><div class="course-body"><div class="course-badge">Module 3</div><h3>Physical Defense Basics</h3><p>Essential strikes and release techniques adapted from real-world science.</p><div class="course-meta"><span>📹 6 lessons</span><span>⏱ 45 min</span></div></div></div>
+        <div class="course-card"><div class="course-thumb">🔑</div><div class="course-body"><div class="course-badge">Module 4 — Device</div><h3>Mastering the Splice Device</h3><p>Full training on all three protection layers.</p><div class="course-meta"><span>📹 5 lessons</span><span>⏱ 35 min</span></div></div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="parent-section parent-section-navy">
+    <div style="max-width:1100px;margin:0 auto">
+      <div class="section-label">The Reality</div>
+      <h2 class="section-title">Why it matters</h2>
+      <p class="section-sub">The statistics on college campus safety are sobering. Splice was built to change them.</p>
+      <div class="parent-value-grid">
+        <div class="parent-value-card"><div class="pvc-num">1 in 5</div><h3>Women are sexually assaulted during college</h3><p>Training and awareness significantly reduce vulnerability.</p></div>
+        <div class="parent-value-card"><div class="pvc-num">90%</div><h3>of incidents happen within 1 mile of campus</h3><p>Splice training specifically targets these high-risk everyday moments.</p></div>
+        <div class="parent-value-card"><div class="pvc-num">3x</div><h3>More likely to report incidents when trained</h3><p>Students with training are more likely to recognize and report incidents faster.</p></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="parent-section parent-section-silver">
+    <div style="max-width:1100px;margin:0 auto">
+      <div class="section-label">Parent Reviews</div>
+      <h2 class="section-title">What other parents say</h2>
+      <div class="testi-grid">
+        <div class="testi-card"><div class="stars">★★★★★</div><p class="testi-text">"My daughter was skeptical at first, but within two weeks she was texting me about awareness techniques she learned."</p><div class="testi-author">Karen M.</div><div class="testi-school">Mother of a University of Alabama sophomore</div></div>
+        <div class="testi-card"><div class="stars">★★★★★</div><p class="testi-text">"I gifted this for her birthday and it was the most meaningful gift I've ever given. She sounded genuinely transformed."</p><div class="testi-author">David L.</div><div class="testi-school">Father of an Ole Miss freshman</div></div>
+        <div class="testi-card"><div class="stars">★★★★★</div><p class="testi-text">"The monthly progress emails are a brilliant touch. I can see she's completing modules without helicopter parenting."</p><div class="testi-author">Susan T.</div><div class="testi-school">Mother of a Georgia Tech junior</div></div>
+      </div>
+    </div>
+  </div>
+
+  <section class="cta-section">
+    <h2>Because knowing she's ready changes everything.</h2>
+    <p>Give her the skills, the tool, and the community. Starting at $9/month.</p>
+    <button class="btn-parent-primary" style="font-size:1rem;padding:0.9rem 2.2rem" onclick="openSignup('parent')">Gift Splice to Your Daughter</button>
+  </section>
+
+  <footer><span class="logo" onclick="goHome()">Splice<span>.</span></span><p>© 2025 Splice Safety, LLC · University of Alabama · hello@splicethis.com</p><p style="margin-top:0.3rem;font-size:0.7rem">Empowering women through education, community, and innovation.</p></footer>
+</div>
+
+<!-- ==================== GREEK VIEW ==================== -->
+<div id="greek-view" class="view">
+  <div class="greek-hero">
+    <div class="greek-hero-content">
+      <div class="greek-eyebrow">🏛️ Official Greek Chapter Program</div>
+      <h1>Safety Is a <em>Chapter</em><br><strong>Value.</strong></h1>
+      <p>Splice for Greek Chapters is the only safety training platform designed specifically for sorority-sponsored enrollment — with chapter analytics, co-branded certificates, and bulk pricing.</p>
+      <div class="greek-actions">
+        <button class="btn-greek-primary" onclick="openSignup('greek')">Enroll Your Chapter</button>
+        <button class="btn-greek-ghost" onclick="document.getElementById('greek-features').scrollIntoView({behavior:'smooth'})">See Chapter Features</button>
+      </div>
+      <div class="greek-trust-bar">
+        <div><div class="greek-trust-num">120+</div><div class="greek-trust-label">Active Greek chapters</div></div>
+        <div><div class="greek-trust-num">8K+</div><div class="greek-trust-label">Chapter members trained</div></div>
+        <div><div class="greek-trust-num">4.9★</div><div class="greek-trust-label">Chapter advisor rating</div></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="greek-features" class="greek-section greek-section-light">
+    <div style="max-width:1100px;margin:0 auto">
+      <div class="section-label">Built for Chapters</div>
+      <h2 class="section-title">Everything your chapter needs.<br>All in one platform.</h2>
+      <p class="section-sub">The Splice Chapter Program goes beyond individual subscriptions — it's a full safety initiative with the tools to manage, track, and celebrate it.</p>
+      <div class="greek-feature-grid">
+        <div class="greek-feature-card"><div class="gfc-icon">📊</div><h3>Chapter Dashboard</h3><p>Track completion rates and engagement across every member from a single advisor dashboard.</p></div>
+        <div class="greek-feature-card"><div class="gfc-icon">🎓</div><h3>Co-Branded Certificates</h3><p>Members who complete the full curriculum receive a Splice × your chapter completion certificate.</p></div>
+        <div class="greek-feature-card"><div class="gfc-icon">📦</div><h3>Bulk Device Fulfillment</h3><p>Order Splice devices for your chapter roster at once. We'll ship directly or coordinate a delivery event.</p></div>
+        <div class="greek-feature-card"><div class="gfc-icon">🏆</div><h3>Chapter Leaderboard</h3><p>Run chapter-wide safety challenges with internal leaderboards and celebrate completion.</p></div>
+        <div class="greek-feature-card"><div class="gfc-icon">💬</div><h3>Advisor Communication Tools</h3><p>Send automated reminders to members who haven't started or completed modules.</p></div>
+        <div class="greek-feature-card"><div class="gfc-icon">📋</div><h3>Risk Management Ready</h3><p>Our chapter curriculum meets or exceeds NPC risk management training recommendations.</p></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="greek-section greek-section-navy">
+    <div style="max-width:1100px;margin:0 auto">
+      <div class="section-label">Advisor Dashboard</div>
+      <h2 class="section-title">Full visibility. Zero micromanagement.</h2>
+      <p class="section-sub" style="color:rgba(255,255,255,0.6)">A live snapshot of your chapter's progress in real-time.</p>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:1.5rem;margin-top:2.5rem">
+        <div style="background:var(--accent);border:1px solid var(--gray-dark);border-radius:6px;padding:1.5rem;text-align:center"><div style="font-family:'Syne',sans-serif;font-size:2rem;font-weight:700;color:var(--tan)">87</div><div style="font-size:0.8rem;color:rgba(255,255,255,0.5);margin-top:0.5rem">Total Members</div></div>
+        <div style="background:var(--accent);border:1px solid var(--gray-dark);border-radius:6px;padding:1.5rem;text-align:center"><div style="font-family:'Syne',sans-serif;font-size:2rem;font-weight:700;color:var(--tan)">63</div><div style="font-size:0.8rem;color:rgba(255,255,255,0.5);margin-top:0.5rem">Modules Started</div></div>
+        <div style="background:var(--accent);border:1px solid var(--gray-dark);border-radius:6px;padding:1.5rem;text-align:center"><div style="font-family:'Syne',sans-serif;font-size:2rem;font-weight:700;color:var(--tan)">41</div><div style="font-size:0.8rem;color:rgba(255,255,255,0.5);margin-top:0.5rem">Fully Certified</div></div>
+        <div style="background:var(--accent);border:1px solid var(--gray-dark);border-radius:6px;padding:1.5rem;text-align:center"><div style="font-family:'Syne',sans-serif;font-size:2rem;font-weight:700;color:var(--tan)">72%</div><div style="font-size:0.8rem;color:rgba(255,255,255,0.5);margin-top:0.5rem">Completion Rate</div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="greek-section greek-section-white">
+    <div style="max-width:1100px;margin:0 auto">
+      <div class="section-label">Chapter Stories</div>
+      <h2 class="section-title">From chapter presidents & advisors</h2>
+      <div class="testi-grid">
+        <div class="testi-card"><div class="stars">★★★★★</div><p class="testi-text">"We made it a chapter goal to have 100% completion. The advisor dashboard made it easy to see who needed a nudge."</p><div class="testi-author">Megan W., Chapter President</div><div class="testi-school">Alpha Chi Omega, Auburn University</div></div>
+        <div class="testi-card"><div class="stars">★★★★★</div><p class="testi-text">"Our risk management chair presented the Splice chapter report to our nationals advisory board and they were incredibly impressed."</p><div class="testi-author">Lauren H., Chapter Advisor</div><div class="testi-school">Kappa Delta, Ole Miss</div></div>
+        <div class="testi-card"><div class="stars">★★★★★</div><p class="testi-text">"We did a chapter graduation event when 75% of members finished. The co-branded certificates felt real and members were genuinely proud."</p><div class="testi-author">Abby R., VP of Member Development</div><div class="testi-school">Delta Gamma, LSU</div></div>
+      </div>
+    </div>
+  </div>
+
+  <section class="cta-section">
+    <h2>Make safety a chapter tradition.</h2>
+    <p>120+ chapters have already made Splice part of their culture. Yours is next.</p>
+    <button class="btn-greek-primary" style="font-size:1rem;padding:0.9rem 2.2rem" onclick="openSignup('greek')">Enroll Your Chapter Today</button>
+  </section>
+
+  <footer><span class="logo" onclick="goHome()">Splice<span>.</span></span><p>© 2025 Splice Safety, LLC · University of Alabama · hello@splicethis.com</p><p style="margin-top:0.3rem;font-size:0.7rem">Empowering women through education, community, and innovation.</p></footer>
+</div>
+
+<!-- ==================== DASHBOARD VIEW ==================== -->
+<div id="dashboard-view" class="view">
+  <div class="dash-layout">
+    <aside class="sidebar">
+      <div class="sidebar-greeting">
+        <div class="label">Welcome back</div>
+        <div class="name" id="user-name-display">Alexis</div>
+      </div>
+      <ul class="sidebar-nav">
+        <li><a class="active" onclick="showView('dashboard')">🏠 Dashboard</a></li>
+        <li><a onclick="">📚 My Courses</a></li>
+        <li><a onclick="">🎁 Rewards</a></li>
+        <li><a onclick="">👯‍♀️ Community</a></li>
+        <li><a onclick="goHome()">← Back to Home</a></li>
+      </ul>
+      <div class="sidebar-progress">
+        <div class="label">Your Progress</div>
+        <div class="progress-bar"><div class="progress-fill" id="sidebar-progress" style="width:15%"></div></div>
+        <div class="progress-text" id="sidebar-progress-text">1 of 6 modules complete</div>
+      </div>
+    </aside>
+    <main class="dash-main">
+      <div class="dash-header">
+        <h2>Welcome back, <span id="dash-greeting-name">Alexis</span> 👋</h2>
+        <p>You're 15% through your training. Keep going — you're doing amazing.</p>
+      </div>
+      <div class="dash-stats">
+        <div class="dash-stat"><div class="label">Modules Done</div><div class="value" id="stat-done">1</div></div>
+        <div class="dash-stat"><div class="label">Total Points</div><div class="value" id="stat-pts">120</div></div>
+        <div class="dash-stat"><div class="label">Rewards Earned</div><div class="value" id="stat-rewards">1</div></div>
+        <div class="dash-stat"><div class="label">Day Streak</div><div class="value">3🔥</div></div>
+      </div>
+      <div class="rewards-panel">
+        <h3>🎁 Your Rewards</h3>
+        <div class="reward-items">
+          <div class="reward-item earned"><div class="icon">☕</div><h4>Starbucks $5</h4><p>Module 1 complete</p><div class="earned-tag">Earned!</div></div>
+          <div class="reward-item"><div class="icon">💄</div><h4>Ulta $15</h4><p>Complete all 4 modules</p></div>
+          <div class="reward-item"><div class="icon">🛍️</div><h4>Amazon $10</h4><p>Refer 2 friends</p></div>
+          <div class="reward-item"><div class="icon">🏆</div><h4>Champion $25</h4><p>All modules + challenge</p></div>
+        </div>
+      </div>
+      <div class="dash-section-title">Continue Training</div>
+      <div class="module-list" id="module-list"></div>
+    </main>
+  </div>
+</div>
+
+<!-- ==================== VIDEO VIEW ==================== -->
+<div id="video-view" class="view">
+  <div class="video-layout">
+    <div class="video-main">
+      <div class="video-player">
+        <div class="video-placeholder" id="video-placeholder">
+          <div class="play-btn" onclick="simulatePlay()">▶</div>
+          <h3 id="video-title-main">Situational Awareness: Reading a Space</h3>
+          <p id="video-sub">Lesson 1 of 4 · 6 minutes</p>
+        </div>
+      </div>
+      <div class="video-info">
+        <h2 id="video-info-title">Module 1: Situational Awareness</h2>
+        <p id="video-info-desc">Learn to read your environment the way security professionals do. This lesson covers the color-code awareness system and how to apply it in everyday campus situations.</p>
+        <div class="video-actions">
+          <button class="btn-video primary" onclick="markLessonComplete()" id="complete-btn">Mark Complete & Continue</button>
+          <button class="btn-video ghost" onclick="showView('dashboard')">← Back to Dashboard</button>
+        </div>
+      </div>
+    </div>
+    <div class="video-sidebar">
+      <h3>Module 1: Situational Awareness</h3>
+      <ul class="lesson-list" id="lesson-list">
+        <li class="lesson-item active" onclick="selectLesson(0)"><div class="lesson-dot dot-done">✓</div><span class="lesson-label">Intro: Why Awareness Matters</span><span class="lesson-duration">3 min</span></li>
+        <li class="lesson-item" onclick="selectLesson(1)"><div class="lesson-dot dot-current">2</div><span class="lesson-label">Reading a Space</span><span class="lesson-duration">6 min</span></li>
+        <li class="lesson-item" onclick="selectLesson(2)"><div class="lesson-dot dot-pending">3</div><span class="lesson-label">The Cooper Color System</span><span class="lesson-duration">7 min</span></li>
+        <li class="lesson-item" onclick="selectLesson(3)"><div class="lesson-dot dot-pending">4</div><span class="lesson-label">Campus-Specific Scenarios</span><span class="lesson-duration">9 min</span></li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<!-- SIGNUP MODAL -->
+<div class="modal-overlay" id="signup-modal">
+  <div class="modal" id="signup-modal-inner">
+    <button class="modal-close" onclick="closeSignup()">✕</button>
+    <h2 id="modal-title">Create Your Account</h2>
+    <p class="subtitle" id="modal-subtitle">Start your free trial — no credit card required</p>
+    <div class="form-row">
+      <div class="form-group"><label>First Name</label><input type="text" id="input-first" placeholder="Alexis" /></div>
+      <div class="form-group"><label>Last Name</label><input type="text" placeholder="Johnson" /></div>
+    </div>
+    <div class="form-group"><label id="email-label">University Email</label><input type="email" id="input-email" placeholder="you@university.edu" /></div>
+    <div class="form-group" id="school-group"><label>Your School</label><select><option>University of Alabama</option><option>Auburn University</option><option>Georgia Tech</option><option>Ole Miss</option><option>LSU</option><option>Other</option></select></div>
+    <div class="form-group" id="chapter-group" style="display:none"><label>Chapter Name</label><input type="text" placeholder="e.g. Alpha Phi — University of Alabama" /></div>
+    <div class="form-group" id="chapter-size-group" style="display:none"><label>Approximate Chapter Size</label><select><option>Under 25 members</option><option>26–50 members</option><option>51–100 members</option><option>100+ members</option></select></div>
+    <div class="form-group"><label>Choose Plan</label><select id="input-plan"><option value="free">Free Trial — $0/mo</option><option value="student">Student — $9/mo</option><option value="squad">Squad — $29/mo</option></select></div>
+    <button class="btn-primary" id="modal-submit-btn" style="width:100%;padding:1rem;font-size:1rem;border-radius:4px" onclick="completeSignup()">Create Account & Start Training 🛡️</button>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"><span class="t-icon" id="toast-icon">🎉</span><span id="toast-msg">Achievement unlocked!</span></div>
+
+<script>
+  const state = {
+    audience: 'student',
+    userName: 'Alexis',
+    modulesComplete: 1,
+    points: 120,
+    currentLesson: 1,
+    rewards: 1,
+  };
+
+  const modules = [
+    { id:1, icon:'👁️', title:'Situational Awareness', desc:'Read your environment, identify threats early', status:'done', lessons:4, mins:25, reward:'☕ $5 Starbucks' },
+    { id:2, icon:'🗣️', title:'De-escalation & Escape', desc:'Verbal techniques to defuse and exit danger', status:'next', lessons:5, mins:30, reward:'Part of Ulta unlock' },
+    { id:3, icon:'✊', title:'Physical Defense Basics', desc:'Essential strikes and release techniques', status:'locked', lessons:6, mins:45, reward:'Part of Ulta unlock' },
+    { id:4, icon:'🔑', title:'Mastering Your Splice', desc:'Deploy all 3 layers of your device confidently', status:'locked', lessons:5, mins:35, reward:'💄 $15 Ulta unlocked!' },
+    { id:5, icon:'🌙', title:'Night Safety & Campus Routes', desc:'Safe travel strategies for after dark', status:'locked', lessons:4, mins:20, reward:'' },
+    { id:6, icon:'📱', title:'Digital & Social Safety', desc:'Protect yourself online and on dates', status:'locked', lessons:4, mins:22, reward:'' },
+  ];
+
+  function switchAudience(aud) {
+    state.audience = aud;
+    document.querySelectorAll('.aud-btn').forEach(b => {
+      b.className = b.className.replace(/active-\w+/,'').trim();
+    });
+    document.getElementById('aud-'+aud).classList.add('active-'+aud);
+    document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+    document.getElementById(aud + '-view').classList.add('active');
+    window.scrollTo(0,0);
+  }
+
+  function goHome() {
+    switchAudience(state.audience || 'student');
+  }
+
+  function showView(id) {
+    document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+    document.getElementById(id + '-view').classList.add('active');
+    window.scrollTo(0,0);
+    if (id === 'dashboard') renderModuleList();
+  }
+
+  function renderModuleList() {
+    const list = document.getElementById('module-list');
+    list.innerHTML = modules.map(m => `
+      <div class="module-item ${m.status}" onclick="${m.status!=='locked' ? "showView('video')" : ''}">
+        <div class="module-icon">${m.icon}</div>
+        <div class="module-info">
+          <h4>Module ${m.id}: ${m.title}</h4>
+          <p>${m.desc} · ${m.lessons} lessons · ${m.mins} min${m.reward ? ' · <strong style="color:var(--tan)">'+m.reward+'</strong>' : ''}</p>
+        </div>
+        <div class="module-status ${m.status==='done'?'status-done':m.status==='next'?'status-next':'status-locked'}">
+          ${m.status==='done'?'✓ Done':m.status==='next'?'▶ Start':'🔒 Locked'}
+        </div>
+      </div>
+    `).join('');
+    updateProgress();
+  }
+
+  function updateProgress() {
+    const pct = Math.round((state.modulesComplete / modules.length) * 100);
+    document.getElementById('sidebar-progress').style.width = pct + '%';
+    document.getElementById('sidebar-progress-text').textContent = `${state.modulesComplete} of ${modules.length} modules complete`;
+    document.getElementById('stat-done').textContent = state.modulesComplete;
+    document.getElementById('stat-pts').textContent = state.points;
+  }
+
+  function openSignup(type) {
+    type = type || state.audience;
+    const modal = document.getElementById('signup-modal-inner');
+    const title = document.getElementById('modal-title');
+    const subtitle = document.getElementById('modal-subtitle');
+    const chapterGroup = document.getElementById('chapter-group');
+    const chapterSizeGroup = document.getElementById('chapter-size-group');
+    const planSelect = document.getElementById('input-plan');
+    const submitBtn = document.getElementById('modal-submit-btn');
+    const emailLabel = document.getElementById('email-label');
+
+    chapterGroup.style.display = 'none';
+    chapterSizeGroup.style.display = 'none';
+
+    if (type === 'parent') {
+      title.textContent = 'Gift Splice to Your Daughter';
+      subtitle.textContent = 'Enter her info and select a plan — delivered instantly.';
+      emailLabel.textContent = 'Her University Email';
+      submitBtn.textContent = 'Send Gift Now 🎁';
+    } else if (type === 'greek') {
+      title.textContent = 'Enroll Your Chapter';
+      subtitle.textContent = 'Get your chapter set up in under 5 minutes.';
+      emailLabel.textContent = 'Chapter Advisor Email';
+      chapterGroup.style.display = 'block';
+      chapterSizeGroup.style.display = 'block';
+      submitBtn.textContent = 'Submit Chapter Enrollment 🏛️';
+    } else {
+      title.textContent = 'Create Your Account';
+      subtitle.textContent = 'Start your free trial — no credit card required';
+      emailLabel.textContent = 'University Email';
+      submitBtn.textContent = 'Create Account & Start Training 🛡️';
+    }
+    document.getElementById('signup-modal').classList.add('open');
+  }
+
+  function closeSignup() { document.getElementById('signup-modal').classList.remove('open'); }
+
+  function completeSignup() {
+    const name = document.getElementById('input-first').value || 'Alexis';
+    state.userName = name;
+    document.getElementById('user-name-display').textContent = name;
+    document.getElementById('dash-greeting-name').textContent = name;
+    closeSignup();
+    showToast('🎉', `Welcome, ${name}!`);
+    setTimeout(() => showView('dashboard'), 1000);
+  }
+
+  function simulatePlay() {
+    document.getElementById('video-placeholder').style.display = 'none';
+  }
+
+  function markLessonComplete() {
+    state.currentLesson++;
+    if (state.currentLesson >= 4) {
+      state.modulesComplete = Math.min(state.modulesComplete + 1, 6);
+      state.points += 100;
+      modules[state.modulesComplete-1].status = 'done';
+      if (state.modulesComplete < 6) modules[state.modulesComplete].status = 'next';
+      renderModuleList();
+      showToast('🏆', 'Module complete! +100 points.');
+    } else {
+      selectLesson(state.currentLesson);
+    }
+  }
+
+  function selectLesson(idx) {
+    document.querySelectorAll('.lesson-item').forEach((el,i) => {
+      el.classList.remove('active');
+      if(i===idx) el.classList.add('active');
+    });
+  }
+
+  function showToast(icon, msg) {
+    const t = document.getElementById('toast');
+    document.getElementById('toast-icon').textContent = icon;
+    document.getElementById('toast-msg').textContent = msg;
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 4000);
+  }
+
+  renderModuleList();
+</script>
+</body>
+</html>
